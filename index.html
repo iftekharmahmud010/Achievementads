@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexFrame — STEM & Robotics Achievement Poster Maker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L20.5 6.8V17.2L12 22L3.5 17.2V6.8L12 2Z" stroke="currentColor" stroke-width="1.8" />
+            <path d="M12 7L16.5 9.6V14.8L12 17.4L7.5 14.8V9.6L12 7Z" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.4" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">ApexFrame</h1>
+          <p class="brand-subtitle">STEM • Robotics • AI Achievement Studio</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="view-switch" role="tablist" aria-label="Editor view mode">
+          <button type="button" class="view-tab active" data-view="wizard" role="tab" aria-selected="true">Guided Steps</button>
+          <button type="button" class="view-tab" data-view="all" role="tab" aria-selected="false">All Fields</button>
+        </div>
+        <button type="button" id="downloadBtnTop" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download PNG
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Panel: Questions & Controls -->
+      <section class="control-panel" aria-label="Achievement details">
+        <!-- Step Progress (visible in Guided Steps mode) -->
+        <div id="wizardProgress" class="wizard-progress">
+          <div class="progress-header">
+            <span id="stepCounter" class="mono-label">STEP 1 OF 6</span>
+            <span id="stepLabel" class="step-label">Participation Type</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 16.66%"></div>
+          </div>
+        </div>
+
+        <form id="achievementForm" class="form-stack" autocomplete="off">
+          <!-- STEP 1: Single vs Team -->
+          <div class="question-card active-step" data-step="1">
+            <div class="q-header">
+              <span class="q-badge">01</span>
+              <div>
+                <h2 class="q-title">Who won this achievement?</h2>
+                <p class="q-desc">Choose Single for an individual award, or Team to showcase your team name and members.</p>
+              </div>
+            </div>
+
+            <div class="mode-grid" role="radiogroup" aria-label="Participation mode">
+              <label class="mode-card selected" data-mode-card="single">
+                <input type="radio" name="mode" value="single" checked />
+                <div class="mode-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </div>
+                <div class="mode-copy">
+                  <strong>Single</strong>
+                  <span>Individual participant award</span>
+                </div>
+                <span class="mode-check" aria-hidden="true">✓</span>
+              </label>
+
+              <label class="mode-card" data-mode-card="team">
+                <input type="radio" name="mode" value="team" />
+                <div class="mode-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                </div>
+                <div class="mode-copy">
+                  <strong>Team</strong>
+                  <span>Team name &amp; members (e.g. Hydro Hill)</span>
+                </div>
+                <span class="mode-check" aria-hidden="true">✓</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- STEP 2: Upload Photo -->
+          <div class="question-card" data-step="2">
+            <div class="q-header">
+              <span class="q-badge">02</span>
+              <div>
+                <h2 class="q-title">Upload your competition photo</h2>
+                <p class="q-desc">Drop your photo here. You can drag directly on the preview to reposition it.</p>
+              </div>
+            </div>
+
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload your photo">
+              <input type="file" id="photoInput" accept="image/*" hidden />
+              <div class="dropzone-inner">
+                <div class="upload-icon">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                </div>
+                <p class="dropzone-title" id="uploadStatusText">Click to browse or drag &amp; drop photo</p>
+                <span class="dropzone-hint">JPG, PNG, or WebP • Stays 100% private in your browser</span>
+              </div>
+            </div>
+
+            <div class="photo-controls" id="photoControls">
+              <div class="slider-row">
+                <label for="zoomRange">Photo Zoom <span id="zoomVal" class="mono-val">100%</span></label>
+                <input type="range" id="zoomRange" min="100" max="220" value="100" />
+              </div>
+              <div class="slider-row">
+                <label for="overlayRange">Text Contrast Backdrop <span id="overlayVal" class="mono-val">70%</span></label>
+                <input type="range" id="overlayRange" min="25" max="95" value="70" />
+              </div>
+              <div class="photo-btn-row">
+                <button type="button" id="centerPhotoBtn" class="btn btn-ghost btn-sm">Reset Position</button>
+                <button type="button" id="removePhotoBtn" class="btn btn-ghost btn-sm" hidden>Remove Photo</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: Achievement / Award -->
+          <div class="question-card" data-step="3">
+            <div class="q-header">
+              <span class="q-badge">03</span>
+              <div>
+                <h2 class="q-title">What did you achieve?</h2>
+                <p class="q-desc">Pick a quick preset or type any custom title.</p>
+              </div>
+            </div>
+
+            <div class="chip-group" id="achievementChips">
+              <button type="button" class="chip active" data-value="CHAMPION" data-accent="gold">🏆 Champion</button>
+              <button type="button" class="chip" data-value="1ST RUNNER-UP" data-accent="silver">🥈 1st Runner-Up</button>
+              <button type="button" class="chip" data-value="2ND RUNNER-UP" data-accent="bronze">🥉 2nd Runner-Up</button>
+              <button type="button" class="chip" data-value="BEST INNOVATION" data-accent="cyan">⚡ Best Innovation</button>
+              <button type="button" class="chip" data-value="BEST AI PROJECT" data-accent="violet">🤖 Best AI Project</button>
+              <button type="button" class="chip" data-value="FINALIST" data-accent="emerald">🎯 Finalist</button>
+            </div>
+
+            <div class="field-group">
+              <label for="achievementInput">Achievement Title</label>
+              <input type="text" id="achievementInput" value="CHAMPION" placeholder="e.g. CHAMPION, 1ST RUNNER-UP, GOLD MEDALIST" />
+            </div>
+          </div>
+
+          <!-- STEP 4: Single Participant OR Team Details -->
+          <div class="question-card" data-step="4">
+            <div class="q-header">
+              <span class="q-badge">04</span>
+              <div>
+                <h2 class="q-title" id="identityStepTitle">Your Name &amp; Profile</h2>
+                <p class="q-desc" id="identityStepDesc">Tell us your name so we can spotlight you on the poster.</p>
+              </div>
+            </div>
+
+            <!-- Single Fields -->
+            <div id="singleFields" class="conditional-fields">
+              <div class="field-group">
+                <label for="participantName">Participant Name</label>
+                <input type="text" id="participantName" placeholder="e.g. Alex Rahman" value="Alex Rahman" />
+              </div>
+              <div class="field-group">
+                <label for="participantRole">Title / Institution <span class="opt">(Optional)</span></label>
+                <input type="text" id="participantRole" placeholder="e.g. Robotics & AI Enthusiast • Tech University" value="" />
+              </div>
+            </div>
+
+            <!-- Team Fields -->
+            <div id="teamFields" class="conditional-fields hidden">
+              <div class="field-group">
+                <label for="teamName">Team Name</label>
+                <input type="text" id="teamName" placeholder="e.g. Hydro Hill" value="Hydro Hill" />
+              </div>
+              <div class="field-group">
+                <label for="teamMembers">Team Members <span class="opt">(Optional — separate with commas)</span></label>
+                <input type="text" id="teamMembers" placeholder="e.g. Arif, Nabil, Sara, Tanvir" value="" />
+              </div>
+              <div class="field-group">
+                <label for="teamInstitution">Institution / Lab <span class="opt">(Optional)</span></label>
+                <input type="text" id="teamInstitution" placeholder="e.g. Robotics & STEM Club" value="" />
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 5: Event Name & Segment -->
+          <div class="question-card" data-step="5">
+            <div class="q-header">
+              <span class="q-badge">05</span>
+              <div>
+                <h2 class="q-title">Event &amp; Competition Segment</h2>
+                <p class="q-desc">What competition was this and which STEM / Robotics segment did you compete in?</p>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="eventName">Event Name</label>
+              <input type="text" id="eventName" placeholder="e.g. National Robotics & AI Olympiad 2026" value="National Robotics & AI Olympiad 2026" />
+            </div>
+
+            <div class="field-group">
+              <label for="eventSegment">Event Segment / Category</label>
+              <input type="text" id="eventSegment" placeholder="e.g. Autonomous Line Follower / AI Hackathon" value="Autonomous Robotics Challenge" />
+              <div class="mini-chips" id="segmentSuggestions">
+                <button type="button" class="mini-chip" data-segment="Autonomous Robotics Challenge">Robotics</button>
+                <button type="button" class="mini-chip" data-segment="AI & Machine Learning Hackathon">AI / ML</button>
+                <button type="button" class="mini-chip" data-segment="Line Follower Robot (LFR)">LFR</button>
+                <button type="button" class="mini-chip" data-segment="STEM Innovation Showcase">STEM Showcase</button>
+                <button type="button" class="mini-chip" data-segment="Drone & Embedded Systems">Drone / IoT</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 6: Location, Date & Design Style -->
+          <div class="question-card" data-step="6">
+            <div class="q-header">
+              <span class="q-badge">06</span>
+              <div>
+                <h2 class="q-title">Location &amp; Visual Style</h2>
+                <p class="q-desc">Add the venue and pick your favorite poster theme.</p>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="field-group">
+                <label for="eventLocation">Location / Venue</label>
+                <input type="text" id="eventLocation" placeholder="e.g. Dhaka, Bangladesh" value="Tech Convention Center, Dhaka" />
+              </div>
+              <div class="field-group">
+                <label for="eventDate">Date / Year <span class="opt">(Optional)</span></label>
+                <input type="text" id="eventDate" placeholder="e.g. December 2026" value="2026" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Poster Template</label>
+              <div class="theme-grid" id="themeGrid">
+                <button type="button" class="theme-btn active" data-theme="cyber">
+                  <span class="swatch swatch-cyber"></span>
+                  <span>Cyber Tech</span>
+                </button>
+                <button type="button" class="theme-btn" data-theme="hud">
+                  <span class="swatch swatch-hud"></span>
+                  <span>Robotics HUD</span>
+                </button>
+                <button type="button" class="theme-btn" data-theme="neural">
+                  <span class="swatch swatch-neural"></span>
+                  <span>AI Neural</span>
+                </button>
+                <button type="button" class="theme-btn" data-theme="editorial">
+                  <span class="swatch swatch-editorial"></span>
+                  <span>Minimal Pro</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <div class="field-group">
+                <label>Accent Color</label>
+                <div class="accent-row" id="accentRow">
+                  <button type="button" class="accent-dot active" data-accent="gold" title="Championship Gold" style="--dot:#f5c451"></button>
+                  <button type="button" class="accent-dot" data-accent="cyan" title="Robotics Cyan" style="--dot:#22d3ee"></button>
+                  <button type="button" class="accent-dot" data-accent="silver" title="Platinum Silver" style="--dot:#cbd5e1"></button>
+                  <button type="button" class="accent-dot" data-accent="bronze" title="Bronze Medal" style="--dot:#f97316"></button>
+                  <button type="button" class="accent-dot" data-accent="violet" title="AI Violet" style="--dot:#a855f7"></button>
+                  <button type="button" class="accent-dot" data-accent="emerald" title="STEM Emerald" style="--dot:#10b981"></button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>Aspect Ratio</label>
+                <div class="ratio-row" id="ratioRow">
+                  <button type="button" class="ratio-btn active" data-ratio="portrait">4:5</button>
+                  <button type="button" class="ratio-btn" data-ratio="square">1:1</button>
+                  <button type="button" class="ratio-btn" data-ratio="landscape">16:9</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- Wizard Navigation Footer -->
+        <div id="wizardNav" class="wizard-nav">
+          <button type="button" id="prevStepBtn" class="btn btn-ghost" disabled>← Previous</button>
+          <div class="step-dots" id="stepDots" aria-hidden="true">
+            <span class="dot active" data-goto="1"></span>
+            <span class="dot" data-goto="2"></span>
+            <span class="dot" data-goto="3"></span>
+            <span class="dot" data-goto="4"></span>
+            <span class="dot" data-goto="5"></span>
+            <span class="dot" data-goto="6"></span>
+          </div>
+          <button type="button" id="nextStepBtn" class="btn btn-primary">Next Step →</button>
+        </div>
+      </section>
+
+      <!-- Right Panel: Live Canvas Preview -->
+      <section class="preview-panel" aria-label="Live poster preview">
+        <div class="preview-toolbar">
+          <div class="preview-meta">
+            <span class="live-pill"><span class="pulse"></span> LIVE PREVIEW</span>
+            <span id="resolutionBadge" class="mono-label">1080 × 1350 PX</span>
+          </div>
+          <div class="preview-quick-actions">
+            <button type="button" id="uploadQuickBtn" class="btn btn-ghost btn-sm">Upload Photo</button>
+            <button type="button" id="downloadBtnMain" class="btn btn-primary btn-sm">Download PNG</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="posterCanvas" width="1080" height="1350" aria-label="Generated achievement poster"></canvas>
+          <div class="drag-hint" id="dragHint">Drag photo to reposition</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
